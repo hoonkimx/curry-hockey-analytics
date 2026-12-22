@@ -313,6 +313,10 @@ details[open]>.filter-summary::after{content:"−"}
 .profile-intro h2{font-size:23px;color:var(--purple)}
 #selected-player-detail,#player-roster{scroll-margin-top:96px}
 @media screen and (max-width:960px){.profile-intro{flex-wrap:wrap}.profile-intro .button{min-height:44px}.player-profile-picker select{min-height:44px}}
+
+.result-controls{display:flex;flex-wrap:wrap;gap:8px;flex:0 1 390px;min-width:0}
+.result-controls label{flex:1 1 168px;min-width:0}
+@media screen and (max-width:700px){.result-controls{flex:1 1 100%}.result-controls label{flex:1 1 100%}}
 </style>
 <noscript><style>.filter-panel,.header-actions,.mobile-navigation,.sidebar nav,.page-footer button{display:none!important}</style></noscript>
 </head>
@@ -492,7 +496,7 @@ const pages=[
  ["games","Game reports","Game-level performance and targeted film-review candidates.","▤"]
 ];
 const state={page:"findings",shotSituation:"all",lossZone:"all",playerPosition:"all",playerView:"impact",
- playerMin:false,playerId:null,playerSort:"minutes",playerDesc:true,gameId:null,reviewReason:"all",trendMetric:"xg",shotMapMode:"outcomes",resultComparison:"wins",profileTrend:"impact"};
+ playerMin:false,playerId:null,playerSort:"minutes",playerDesc:true,gameId:null,reviewReason:"all",trendMetric:"xg",shotMapMode:"outcomes",resultComparison:"wins",resultArea:"all",profileTrend:"impact"};
 const gameMap=new Map(DATA.games.map(g=>[g.game_id,g]));
 const rosterMap=new Map(DATA.roster.map(r=>[r.player_id,r]));
 const shotSituationNames={all:"All attempts",power_play:"Power play",short_handed:"Short-handed",no_pp_or_sh_tag:"Five-on-five and other"};
@@ -528,7 +532,7 @@ function init(){
  byId("methods").onclick=()=>{byId("method-content").innerHTML=methodContent();byId("method-dialog").showModal();};
  byId("close-methods").onclick=()=>byId("method-dialog").close();
  byId("page").addEventListener("change",e=>{
-  const map={"shot-situation":"shotSituation","shot-map-mode":"shotMapMode","trend-metric":"trendMetric","loss-zone":"lossZone","player-position":"playerPosition","player-view":"playerView","player-min":"playerMin","game-select":"gameId","review-reason":"reviewReason","result-comparison":"resultComparison","profile-trend":"profileTrend"};
+  const map={"shot-situation":"shotSituation","shot-map-mode":"shotMapMode","trend-metric":"trendMetric","loss-zone":"lossZone","player-position":"playerPosition","player-view":"playerView","player-min":"playerMin","game-select":"gameId","review-reason":"reviewReason","result-comparison":"resultComparison","result-area":"resultArea","profile-trend":"profileTrend"};
   if(e.target.id==="player-sort"){state.playerSort=e.target.value;state.playerDesc=state.playerSort!=="name";render();return;}
   if(e.target.id==="player-direction"){state.playerDesc=e.target.value==="desc";render();return;}
   if(e.target.id==="player-picker"){state.playerId=e.target.value;render();return;}
@@ -787,20 +791,33 @@ function periodCard(g){
   table(["Period","Goals","Attempts","On net","Scoring chances","Shooting %"],rows.map(r=>[esc(r.label),r.goals,r.count,r.on,r.chances,fmt(r.conversion,"pct")])));
 }
 function resultComparison(g){
- const decisive=state.resultComparison==="decisive";
- const isDecisive=r=>r.result==="W"&&r.goals_for-r.goals_against>=3;
- const a=g.filter(r=>decisive?isDecisive(r):r.result==="W"),b=g.filter(r=>decisive?!isDecisive(r):r.result==="L");
- const aLabel=decisive?"3+ goal wins":"Wins",bLabel=decisive?"Other games":"Losses";
- const controls=select("result-comparison","Compare games",{wins:"Wins vs. losses",decisive:"3+ goal wins vs. other games"},state.resultComparison);
- const scope='<div class="compare-context"><span><strong>'+aLabel+'</strong> · '+a.length+' games</span><span><strong>'+bLabel+'</strong> · '+b.length+' games</span></div>';
- if(!a.length||!b.length)return card("What changes with results","Select a game group that contains both comparison categories.",scope+'<p class="card-copy">Both groups need at least one game for a comparison.</p>',controls);
+ const decisive=r=>r.result==="W"&&r.goals_for-r.goals_against>=3;
+ const margin=r=>Math.abs(r.goals_for-r.goals_against);
+ const expectedMargin=r=>Number(r.xg_expected_goals)-Number(r.opponent_s_xg);
+ const choices={
+  wins:{label:"Wins vs. losses",a:"Wins",b:"Losses",first:r=>r.result==="W",second:r=>r.result==="L",note:"Ties are excluded."},
+  decisive:{label:"3+ goal wins vs. other games",a:"3+ goal wins",b:"Other games",first:decisive,second:r=>!decisive(r)},
+  close:{label:"Close games vs. 3+ goal games",a:"One- or two-goal games",b:"3+ goal games",first:r=>margin(r)>0&&margin(r)<3,second:r=>margin(r)>=3,note:"Ties are excluded."},
+  recent:{label:"Last 3 games vs. earlier games",a:"Last 3 selected games",b:"Earlier selected games",first:(r,i)=>i>=g.length-3,second:(r,i)=>i<g.length-3},
+  venue:{label:"Home vs. away",a:"Home games",b:"Away games",first:r=>r.actual_site==="home",second:r=>r.actual_site==="away",note:"Neutral-site games are excluded."},
+  opponent:{label:"Top-third opponents vs. others",a:"Top-third opponents",b:"Other rated opponents",first:r=>r.opponent_strength_tier==="top_third",second:r=>["middle_third","bottom_third"].includes(r.opponent_strength_tier),note:"Unrated opponents are excluded."},
+  conference:{label:"Conference vs. non-conference",a:"Conference games",b:"Non-conference games",first:r=>r.game_type==="conference",second:r=>r.game_type==="non_conference",note:"Exhibitions are excluded."},
+  expected:{label:"Positive vs. negative expected goal margin",a:"Positive expected margin",b:"Negative expected margin",first:r=>expectedMargin(r)>0,second:r=>expectedMargin(r)<0,note:"Games with an even expected margin are excluded."}
+ };
+ const choice=choices[state.resultComparison],a=g.filter(choice.first),b=g.filter(choice.second),aLabel=choice.a,bLabel=choice.b;
+ const areas={all:"All metrics",offense:"Offensive production",transition:"Transition",puck:"Puck management",defense:"Defensive play",special:"Special teams"};
+ const controls='<div class="result-controls">'+select("result-comparison","Compare games",Object.fromEntries(Object.entries(choices).map(([key,c])=>[key,c.label])),state.resultComparison)+select("result-area","Metric area",areas,state.resultArea)+'</div>';
+ const scope='<div class="compare-context"><span><strong>'+esc(aLabel)+'</strong> · '+a.length+' games · '+record(a)+'</span><span><strong>'+esc(bLabel)+'</strong> · '+b.length+' games · '+record(b)+'</span></div>';
+ const copy="Compare two groups within the selected games. Rates pool underlying counts. Changes in rates are percentage points (pts). "+(choice.note?choice.note+" ":"")+"Opponent mix can vary.";
+ if(!a.length||!b.length)return card("What changes with results",copy,scope+'<p class="card-copy">Both groups need at least one game for a comparison.</p>',controls);
  const x=metric(a),y=metric(b);
- const defs=[["Scoring chances / game","chances_per_game","num"],["Expected goals share","xg_share","pct"],["Shot attempt share (mean)","mean_game_corsi","pct"],["Attempts on net","shot_on_goal_rate","pct"],["Shooting percentage","shooting_percentage","pct"],["Recoveries per loss","recovery_loss_ratio","ratio"],["Passing accuracy","pass_accuracy","pct"],["Puck battle wins","puck_battle_win_rate","pct"],["Faceoff wins","faceoff_win_rate","pct"],["Entries / game","entries_per_game","num"],["Pass or carry entry share","controlled_entry_share","pct"],["Breakouts / game","breakouts_per_game","num"],["Counterattacks producing shots","counterattack_shot_rate","pct"],["Power-play success","pp_rate","pct"],["Penalty-kill success","pk_rate","pct"]];
- const rows=defs.map(([label,key,type])=>{
+ const defs=[["Scoring chances / game","chances_per_game","num","offense"],["Expected goals share","xg_share","pct","offense"],["Shot attempt share (mean)","mean_game_corsi","pct","offense"],["Attempts on net","shot_on_goal_rate","pct","offense"],["Shooting percentage","shooting_percentage","pct","offense"],["Recoveries per loss","recovery_loss_ratio","ratio","puck"],["Passing accuracy","pass_accuracy","pct","puck"],["Puck battle wins","puck_battle_win_rate","pct","puck"],["Faceoff wins","faceoff_win_rate","pct","puck"],["Entries / game","entries_per_game","num","transition"],["Pass or carry entry share","controlled_entry_share","pct","transition"],["Breakouts / game","breakouts_per_game","num","transition"],["Counterattacks producing shots","counterattack_shot_rate","pct","transition"],["Goals against / game","goals_against_per_game","num","defense"],["Expected goals against / game","xga_per_game","num","defense"],["Defensive-zone losses / game","dz_puck_losses_per_game","num","defense"],["Power-play success","pp_rate","pct","special"],["Penalty-kill success","pk_rate","pct","special"]];
+ const rows=defs.filter(d=>state.resultArea==="all"||d[3]===state.resultArea).map(([label,key,type])=>{
   const difference=filled(x[key])&&filled(y[key])?(x[key]-y[key])*(type==="pct"?100:1):null;
   return [esc(label),fmt(x[key],type),fmt(y[key],type),fmt(difference,type==="pct"?"pp":type==="ratio"?"signedRatio":"signed")];
  });
- return card("What changes with results","Compare selected games by result. Rates pool underlying counts. Changes in rates are percentage points (pts). Wins vs. losses excludes ties. Opponent mix can vary.",scope+table(["Metric",aLabel,bLabel,"Difference"],rows),controls);
+ const caution=Math.min(a.length,b.length)<3?'<p class="card-copy">One group has fewer than three games. Treat this as a small-sample review.</p>':"";
+ return card("What changes with results",copy,scope+caution+table(["Metric",esc(aLabel),esc(bLabel),"Difference"],rows),controls);
 }
 function resultGap(g){
  const rows=g.map(r=>({...r,expectedMargin:Number(r.xg_expected_goals)-Number(r.opponent_s_xg),actualMargin:r.goals_for-r.goals_against}));
