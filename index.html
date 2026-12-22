@@ -238,6 +238,68 @@ details[open]>.filter-summary::after{content:"−"}
 @media print{
  .mobile-navigation,.mobile-only,.mobile-player-controls,.filter-summary{display:none!important}
 }
+
+/* Coaching summary and key findings. */
+.findings-summary{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:17px 18px;margin-bottom:17px;border-top:3px solid var(--purple)}
+.findings-summary-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.findings-scoreline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.findings-scoreline>div{min-width:0;padding:11px 13px;background:#f6f3f8;border:1px solid #e9e1ee;border-radius:7px}
+.findings-scoreline span,.findings-scoreline small,.insight-values span{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+.findings-scoreline strong{display:block;color:var(--deep);font-size:27px;font-weight:730;line-height:1.2;margin:5px 0;font-variant-numeric:tabular-nums}
+.findings-scope{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;color:var(--muted);font-size:12px}
+.findings-scope strong{color:var(--ink)}
+.findings-heading{margin:20px 0 10px;font-size:20px}
+.findings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:15px}
+.findings-grid .card{margin:0}
+.insight-card{display:flex;flex-direction:column;min-width:0}
+.insight-category{color:var(--purple);font-weight:700;font-size:12px;margin-bottom:6px}
+.insight-card h2{font-size:19px;line-height:1.3;margin-bottom:10px}
+.insight-metrics{margin-bottom:12px}
+.insight-metric{padding:9px 0;border-bottom:1px solid var(--line)}
+.insight-label{font-size:12px;font-weight:650;color:var(--muted);display:block;margin-bottom:6px}
+.insight-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.insight-values>div{min-width:0}
+.insight-values strong{font-variant-numeric:tabular-nums;font-size:19px;line-height:1.25;display:block;margin-top:3px;color:var(--deep)}
+.insight-values .insight-baseline strong{color:var(--muted);font-weight:600}
+.insight-values .insight-change strong{color:var(--ink);font-size:16px;font-weight:650}
+.insight-question{padding:9px 11px;background:#f7f5f9;border-radius:5px;margin:0 0 10px;line-height:1.4}
+.insight-question strong{font-size:12px;color:var(--purple)}
+.insight-question p{font-size:13px;margin:3px 0 0}
+.insight-link{margin-top:auto;align-self:flex-start;min-height:32px}
+.review-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.review-summary>div{padding:12px;background:#f6f7fa;border:1px solid var(--line);border-radius:7px;min-width:0}
+.review-summary strong{display:block;font-size:26px;line-height:1.15;color:var(--deep);font-variant-numeric:tabular-nums;margin-bottom:5px}
+.review-summary span{font-size:12px;color:var(--muted);display:block;line-height:1.35}
+.findings-note{margin:12px 1px 16px}
+@media screen and (max-width:960px){
+ .findings-grid{grid-template-columns:minmax(0,1fr)}
+ .findings-summary{padding:14px 12px}
+ .findings-summary-header{flex-wrap:wrap;gap:6px}
+ .findings-summary-header .button{min-height:42px}
+ .findings-scoreline{gap:7px;margin-top:9px}
+ .findings-scoreline>div{padding:10px 7px}
+ .findings-scoreline span,.findings-scoreline small{font-size:11px}
+ .findings-scoreline strong{font-size:23px}
+ .insight-card h2{font-size:18px}
+ .insight-values strong{font-size:19px}
+ .insight-values span{font-size:11px}
+ .insight-link{min-height:40px}
+ .review-summary{gap:7px}
+ .review-summary>div{padding:9px 7px}
+ .review-summary span{font-size:11px;overflow-wrap:anywhere}
+}
+@media screen and (max-width:359px){
+ .findings-scoreline{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .findings-scoreline>div:last-child{grid-column:1/-1}
+ .insight-values strong{font-size:17px}
+ .insight-values .insight-change strong{font-size:14px}
+ .review-summary{grid-template-columns:minmax(0,1fr)}
+}
+@media print{
+ .findings-grid{grid-template-columns:1fr 1fr}
+ .insight-card{break-inside:avoid}
+ .insight-link,.findings-summary-header .button{display:none}
+}
 </style>
 <noscript><style>.filter-panel,.header-actions,.mobile-navigation,.sidebar nav,.page-footer button{display:none!important}</style></noscript>
 </head>
@@ -250,7 +312,7 @@ details[open]>.filter-summary::after{content:"−"}
     <div class="sidebar-footer"><span class="live-dot"></span><span>Midseason dataset</span><small id="coverage"></small></div>
   </aside>
   <main class="content">
-    <header class="topbar"><div><p class="eyebrow">MEN'S ICE HOCKEY</p><h1 id="page-title">Team overview</h1><p id="page-subtitle">Performance across the selected games.</p></div><div class="header-actions"><button class="button" id="print-view">Print view</button><button class="button primary" id="reset">Reset filters</button></div></header>
+    <header class="topbar"><div><p class="eyebrow">MEN'S ICE HOCKEY</p><h1 id="page-title">Key findings</h1><p id="page-subtitle">The main takeaways and film-review priorities for the selected games.</p></div><div class="header-actions"><button class="button" id="print-view">Print view</button><button class="button primary" id="reset">Reset filters</button></div></header>
     <section class="filter-panel" aria-label="Shared game filters">
       <details id="filter-details" open>
         <summary class="filter-summary"><span>Game filters</span><span id="active-filter-count" class="filter-count"></span></summary>
@@ -389,6 +451,7 @@ const typeLabel={conference:"Conference",non_conference:"Non-conference",exhibit
 const siteLabel={home:"Home",away:"Away",neutral:"Neutral"};
 const colors={purple:"#64366e",teal:"#247e80",ochre:"#b97932",gray:"#9ba8ba",red:"#ac4d5d"};
 const pages=[
+ ["findings","Key findings","The main takeaways and film-review priorities for the selected games.","✦"],
  ["overview","Team overview","Performance across the selected games.","▦"],
  ["offense","Offense","Shot generation, locations and finishing.","◎"],
  ["defense","Defense","Chances against, puck losses and defensive execution.","◈"],
@@ -397,7 +460,7 @@ const pages=[
  ["players","Player analysis","Individual production, on-ice results and positional context.","♙"],
  ["games","Game reports","Game-level performance and targeted film-review candidates.","▤"]
 ];
-const state={page:"overview",shotSituation:"all",lossZone:"all",playerPosition:"all",playerView:"impact",
+const state={page:"findings",shotSituation:"all",lossZone:"all",playerPosition:"all",playerView:"impact",
  playerMin:false,playerId:null,playerSort:"minutes",playerDesc:true,gameId:null,reviewReason:"all",trendMetric:"xg",shotMapMode:"outcomes"};
 const gameMap=new Map(DATA.games.map(g=>[g.game_id,g]));
 const rosterMap=new Map(DATA.roster.map(r=>[r.player_id,r]));
@@ -442,7 +505,8 @@ function init(){
  });
  byId("page").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.game){state.gameId=b.dataset.game;navigate("games");}
+  if(b.dataset.page){navigate(b.dataset.page);}
+  else if(b.dataset.game){state.gameId=b.dataset.game;navigate("games");}
   else if(b.dataset.player){state.playerId=b.dataset.player;render(false);byId("selected-player-detail")?.scrollIntoView({behavior:"smooth",block:"nearest"});}
   else if(b.dataset.sort){if(state.playerSort===b.dataset.sort)state.playerDesc=!state.playerDesc;else{state.playerSort=b.dataset.sort;state.playerDesc=b.dataset.sort!=="name";}render(false);}
   else if(b.id==="download-queue")downloadQueue();
@@ -582,6 +646,92 @@ function comparisonCard(g,definitions,shotSituation=null){
  return card("Performance comparison","Coaching reference across two non-overlapping game groups. Opponent mix and usage may differ.",
   '<div class="compare-context"><span><strong>'+esc(groups.baselineLabel)+'</strong> · '+groups.baseline.length+' games</span><span><strong>'+esc(groups.currentLabel)+'</strong> · '+groups.current.length+' games</span></div>'+
   table(["Metric",esc(groups.baselineLabel),esc(groups.currentLabel),"Change"],rows));
+}
+function findingSnapshot(g){
+ const m=metric(g),pp=A.shotStats(selectedEvents(g,DATA.shots).filter(r=>r.situation==="power_play"),g.length);
+ const review=g.flatMap(x=>A.reviewQueue(DATA.shots,DATA.losses,x.game_id));
+ return {...m,record:record(g),goalsFor:A.sum(g,"goals_for"),goalsAgainst:A.sum(g,"goals_against"),
+  ppOnNet:pp.onShare,ppBlocked:pp.blockedShare,
+  clips:review,gameCount:g.length};
+}
+function direction(current,reference,type){
+ if(!filled(current)||!filled(reference))return "unknown";
+ if(fmt(current,type)===fmt(reference,type))return "stable";
+ return Number(current)>Number(reference)?"higher":"lower";
+}
+function insightTitle(current,baseline,type,label){
+ const trend=direction(current,baseline,type);
+ if(trend==="unknown")return label;
+ return label+(trend==="stable"?" remained similar":trend==="higher"?" increased":" declined");
+}
+function insightMetric(label,key,type,a,b){
+ const old=a?.[key],value=b[key],change=filled(old)&&filled(value)?
+  (Number(value)-Number(old))*(type==="pct"?100:1):null;
+ const compare=a?'<div class="insight-baseline"><span>Reference</span><strong>'+esc(fmt(old,type))+'</strong></div>':"";
+ return '<div class="insight-metric"><span class="insight-label">'+esc(label)+'</span><div class="insight-values">'+
+ '<div><span>Focus games</span><strong>'+esc(fmt(value,type))+'</strong></div>'+compare+
+ (filled(change)?'<div class="insight-change"><span>Change</span><strong>'+esc(fmt(change,type==="pct"?"pp":"signed").replace(" pp"," pts"))+'</strong></div>':"")+'</div></div>';
+}
+function insightCard(category,title,metrics,a,b,prompt,page){
+ return '<article class="card insight-card"><span class="insight-category">'+esc(category)+'</span><h2>'+esc(title)+'</h2>'+
+ '<div class="insight-metrics">'+metrics.map(([l,k,t])=>insightMetric(l,k,t,a,b)).join("")+'</div>'+
+ '<div class="insight-question"><strong>Film-review question</strong><p>'+esc(prompt)+'</p></div>'+
+ '<button class="text-button insight-link" data-page="'+page+'">Explore '+esc(category.toLowerCase())+'</button></article>';
+}
+function findings(g,k){
+ const groups=comparisonGroups(g);
+ const focus=groups?groups.current:g,reference=groups?groups.baseline:null;
+ const b=findingSnapshot(focus),a=reference?findingSnapshot(reference):null;
+ const focusLabel=groups?groups.currentLabel:"Selected games";
+ const referenceLabel=groups?groups.baselineLabel:"";
+ const scope=shortDate(focus[0].game_date)+" – "+shortDate(focus[focus.length-1].game_date);
+ const compareScope=a?'<span><strong>Reference:</strong> '+esc(referenceLabel)+' · '+a.gameCount+' games · '+esc(record(reference))+'</span>':"";
+ const score=direction(b.five_on_five_attempts_per_game,a?.five_on_five_attempts_per_game,"num");
+ const finishing=direction(b.shooting_percentage,a?.shooting_percentage,"pct");
+ const offenseTitle=score==="lower"&&finishing==="lower"?"Shot volume and finishing declined":
+  score==="higher"&&finishing==="higher"?"Shot volume and finishing improved":
+  insightTitle(b.five_on_five_attempts_per_game,a?.five_on_five_attempts_per_game,"num","Five-on-five shot volume");
+ const transTitle=insightTitle(b.counterattack_shot_rate,a?.counterattack_shot_rate,"pct","Counterattacks producing shots");
+ const ppTitle=insightTitle(b.ppOnNet,a?.ppOnNet,"pct","Power-play attempts reaching the net");
+ const pkTitle=insightTitle(b.pk_rate,a?.pk_rate,"pct","Penalty-kill success");
+ const summary='<section class="findings-summary"><div class="findings-summary-header"><div><h2>Focus games · '+esc(focusLabel)+'</h2>'+
+ '<p class="card-copy">'+g.length+' selected games · '+esc(record(g))+' overall · '+fmt(k.xg_share,"pct")+' of expected goals</p>'+
+ '<p class="card-copy">'+esc(scope)+' · '+b.gameCount+' games'+(a?' compared with '+a.gameCount+' reference games':'')+'</p></div>'+
+ '<button class="button" data-page="overview">Full team overview</button></div>'+
+ '<div class="findings-scoreline"><div><span>Record</span><strong>'+esc(b.record)+'</strong>'+(a?'<small>Reference: '+esc(a.record)+'</small>':'')+'</div>'+
+ '<div><span>Expected goals share</span><strong>'+fmt(b.xg_share,"pct")+'</strong>'+(a?'<small>Reference: '+fmt(a.xg_share,"pct")+'</small>':'')+'</div>'+
+ '<div><span>Goal differential</span><strong>'+fmt(b.goalsFor-b.goalsAgainst,"signedInt")+'</strong><small>'+b.goalsFor+' for · '+b.goalsAgainst+' against</small></div></div>'+
+ '<div class="findings-scope"><span><strong>Focus:</strong> '+esc(focusLabel)+' · '+b.gameCount+' games</span>'+compareScope+'</div><p class="card-copy">Expected goals share estimates our portion of combined scoring likelihood. Above 50% means Curry generated the greater share. Changes in percentages are shown in percentage points (pts).</p></section>';
+ const offense=insightCard("Offense",offenseTitle,[
+  ["5-on-5 attempts / game","five_on_five_attempts_per_game","num"],
+  ["Scoring chances / game","chances_per_game","num"],
+  ["Shooting percentage","shooting_percentage","pct"]
+ ],a,b,"What is limiting shot generation or conversion on the chances we create?","offense");
+ const transition=insightCard("Transition",transTitle,[
+  ["Entries / game","entries_per_game","num"],
+  ["Counterattacks with shots","counterattack_shot_rate","pct"]
+ ],a,b,"What happens after the entry or rush, and do support routes create a shooting opportunity?","transition");
+ const power=insightCard("Special teams",ppTitle,[
+  ["Power-play success","pp_rate","pct"],
+  ["Power-play attempts on net","ppOnNet","pct"],
+  ["Power-play attempts blocked","ppBlocked","pct"]
+ ],a,b,"Are our puck movement and shooting lanes helping the power play get attempts through?","special");
+ const defensive=insightCard("Defense & penalty kill",pkTitle,[
+  ["Penalty-kill success","pk_rate","pct"],
+  ["Expected goals against / game","xga_per_game","num"],
+  ["Defensive-zone puck losses / game","dz_puck_losses_per_game","num"]
+ ],a,b,"Review penalty-kill sequences and defensive-zone puck losses. What patterns recur before the opponent creates a chance?","defense");
+ const reasons=[
+  ["Unconverted scoring chances","Unconverted scoring chance"],
+  ["Blocked power-play attempts","Blocked power-play attempt"],
+  ["Defensive-zone puck losses","Defensive-zone puck loss"]
+ ].map(([label,text])=>[label,b.clips.filter(r=>r.reason.includes(text)).length]);
+ const review=card("Video review priorities",b.clips.length+" tagged clips in the focus games. Review before assigning a tactical cause. A clip can match multiple categories.",
+  '<div class="review-summary">'+reasons.map(([label,n])=>'<div><strong>'+fmt(n,"int")+'</strong><span>'+esc(label)+'</span></div>').join("")+'</div>',
+  '<button class="button" data-page="games">Open game reports</button>');
+ return summary+'<h2 class="findings-heading">What stands out</h2><div class="findings-grid">'+offense+transition+power+defensive+'</div>'+review+
+ '<p class="card-copy findings-note">'+(a?"These comparisons are descriptive, and the game groups differ in opponents and deployment. ":"This selection has no separate comparison group. ")+
+ 'Metrics recalculate with the game filters. Use the detailed pages and video clips to test the coaching questions.</p>';
 }
 function gameTable(g){
  return table(["Game","Venue","Result","Score","xG for","xG against","xG share","Opponent tier"],g.map(r=>[
@@ -786,7 +936,7 @@ function render(){
  byId("active-filter-count").textContent=activeFilters?activeFilters+" active":"Regular season";
  byId("selection").textContent=g.length?g.length+" selected games · "+shortDate(g[0].game_date)+" – "+shortDate(g[g.length-1].game_date)+" · "+record(g)+" record":"No matching games";
  if(!g.length){byId("page").innerHTML='<div class="empty"><h2>No games match these filters</h2><p>Adjust the dates, game type, opponent, level or venue.</p></div>';return;}
- const builders={overview,offense,defense,transition,special,players:playerPage,games:gamePage};
+ const builders={findings,overview,offense,defense,transition,special,players:playerPage,games:gamePage};
  byId("page").innerHTML=builders[state.page](g,k);
 }
 if(typeof document!=="undefined")init();
